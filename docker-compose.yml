@@ -1,0 +1,24 @@
+version: '3.8'
+services:
+  localstack:
+    image: localstack/localstack:3.0.2  # Конкретная стабильная версия
+    container_name: localstack_main
+    ports:
+      - "127.0.0.1:4566:4566"  # Только localhost
+    environment:
+      - SERVICES=s3,sqs  # Только нужные сервисы
+      - DEBUG=0  # Выключаем дебаг для скорости
+      - PERSISTENCE=0  # Выключаем сохранение
+      - HOSTNAME=localhost
+      - HOSTNAME_EXTERNAL=localhost
+      - AWS_DEFAULT_REGION=us-east-1
+      - EDGE_PORT=4566
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
